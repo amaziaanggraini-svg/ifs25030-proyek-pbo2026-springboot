@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Art Challenge">
+  <!-- palet cat -->
+  <path d="M60 14C32 14 12 34 12 60c0 25 19 46 44 46 8 0 12-4 12-10 0-6-4-8-4-14 0-7 6-10 13-10h18c12 0 21-8 21-21C116 33 92 14 60 14Z"
+        fill="#FFFBEA" stroke="#1F2A37" stroke-width="5" stroke-linejoin="round"/>
+  <circle cx="34" cy="62" r="9" fill="#FFFBEA" stroke="#1F2A37" stroke-width="4"/>
+  <!-- bintik cat dari warna palet situs -->
+  <circle cx="36" cy="38" r="8.5" fill="#A63A5F" stroke="#1F2A37" stroke-width="3.5"/>
+  <circle cx="58" cy="30" r="8.5" fill="#FFB800" stroke="#1F2A37" stroke-width="3.5"/>
+  <circle cx="80" cy="36" r="8.5" fill="#B4D7CD" stroke="#1F2A37" stroke-width="3.5"/>
+  <circle cx="90" cy="58" r="8.5" fill="#8EA8C3" stroke="#1F2A37" stroke-width="3.5"/>
+  <circle cx="60" cy="84" r="8.5" fill="#F47321" stroke="#1F2A37" stroke-width="3.5"/>
+  <!-- kuas -->
+  <g transform="translate(70 100) rotate(30) scale(.7) translate(-70 -100)">
+    <rect x="82" y="52" width="12" height="52" rx="6" fill="#F47321" stroke="#1F2A37" stroke-width="4"/>
+    <rect x="80" y="40" width="16" height="16" rx="2" fill="#B4D7CD" stroke="#1F2A37" stroke-width="4"/>
+    <path d="M80 42C80 28 84 16 88 8c4 8 8 20 8 34Z" fill="#A63A5F" stroke="#1F2A37" stroke-width="4" stroke-linejoin="round"/>
+  </g>
+</svg>

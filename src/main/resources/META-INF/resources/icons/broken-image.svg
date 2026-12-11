@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120" role="img" aria-label="Gambar tidak dapat dimuat">
+  <rect width="160" height="120" rx="10" fill="#FFEEB3"/>
+  <rect x="6" y="6" width="148" height="108" rx="8" fill="none" stroke="#1F2A37" stroke-width="2" stroke-dasharray="6 5"/>
+  <circle cx="52" cy="46" r="10" fill="#8EA8C3" stroke="#1F2A37" stroke-width="2"/>
+  <path d="M22 96 L62 58 L88 82 L108 64 L138 96 Z" fill="#B4D7CD" stroke="#1F2A37" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M118 22 L138 42 M138 22 L118 42" stroke="#F47321" stroke-width="5" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,43 @@
+spring:
+  application:
+    name: ifs25030-proj-pbo2026-springboot-artchallenge
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_DATABASE:pbo2026_artchallenge}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+  sql:
+    init:
+      mode: never
+  devtools:
+    restart:
+      enabled: true
+      # Polling lebih andal di Windows daripada native file watch.
+      poll-interval: 1s
+      quiet-period: 400ms
+    liveload:
+      enabled: true
+
+server:
+  port: ${APP_PORT:${PORT:8080}}
+  servlet:
+    session:
+      timeout: 8h
+      cookie:
+        name: ARTCHALLENGESESSION
+        http-only: true
+
+app:
+  root-username: ${ROOT_USERNAME:admin}
+  root-password: ${ROOT_PASSWORD:admin}
+  upload-dir: ${UPLOAD_DIR:uploads}
+  ai:
+    base-url: ${OPENAI_ENDPOINT:https://delcom.org/api/v1}
+    api-key: ${OPENAI_KEY:}
+    model: ${OPENAI_MODEL:}
+    timeout-seconds: ${OPENAI_TIMEOUT_SECONDS:60}
+
+vaadin:
+  launch-browser: false
+  liveReload:
+    enabled: true

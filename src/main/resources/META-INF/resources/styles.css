@@ -1,0 +1,856 @@
+/* =====================================================================
+   ART CHALLENGE: tema krem, sage, slate, dan oranye.
+   Palet utama:
+     krem   #FFEEB3  (latar halaman)
+     sage   #B4D7CD  (aksen lembut: header tabel, status selesai)
+     slate  #8EA8C3  (aksen dingin: header dialog, menu aktif)
+     oranye #F47321  (aksen utama: tombol utama, sorotan)
+   Aturan kontras (WCAG AA, rasio >= 4.5:1):
+     - teks tinta #1F2A37 aman di atas krem, kertas, sage, slate, dan oranye;
+     - oranye TIDAK dipakai sebagai warna teks di atas terang (hanya latar);
+       teks aksen memakai oranye tua #B34A06 di atas krem/kertas/putih;
+     - teks sekunder #475569 hanya di atas krem, kertas, atau sage.
+   ===================================================================== */
+:root {
+  --ac-cream: #FFEEB3;
+  --ac-sage: #B4D7CD;
+  --ac-slate: #8EA8C3;
+  --ac-orange: #F47321;
+  --ac-orange-hover: #FF8A3D;
+  --ac-orange-dark: #B34A06;   /* teks aksen: 4.65:1 di atas krem */
+  --ac-bg: var(--ac-cream);
+  --ac-card: #FFFBEA;          /* kertas: krem yang lebih terang */
+  --ac-ink: #1F2A37;           /* 12.5:1 di atas krem */
+  --ac-ink-soft: #475569;      /* 6.5:1 di atas krem */
+  --ac-line: rgba(31, 42, 55, 0.85);
+  --ac-shadow: 4px 4px 0 var(--ac-ink);
+  --ac-radius: 14px;
+
+  --lumo-primary-color: #F47321;
+  --lumo-primary-color-50pct: rgba(244, 115, 33, 0.5);
+  --lumo-primary-color-10pct: rgba(244, 115, 33, 0.14);
+  --lumo-primary-text-color: #B34A06;
+  --lumo-primary-contrast-color: #1F2A37;
+  --lumo-body-text-color: #1F2A37;
+  --lumo-header-text-color: #1F2A37;
+  --lumo-secondary-text-color: #475569;
+  --lumo-base-color: #FFFBEA;
+  --lumo-error-color: #B3261E;
+  --lumo-error-text-color: #B3261E;
+  --lumo-error-contrast-color: #FFFFFF;
+  --lumo-success-color: #2F6F5E;
+  --lumo-success-text-color: #1F5A4A;
+  --lumo-success-contrast-color: #FFFFFF;
+  --lumo-font-family: "Trebuchet MS", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+html, body {
+  background-color: var(--ac-bg);
+  background-image: radial-gradient(rgba(31, 42, 55, 0.07) 1.2px, transparent 1.2px);
+  background-size: 18px 18px;
+  color: var(--ac-ink);
+  /* Tidak ada scrollbar horizontal akibat konten yang melebar */
+  overflow-x: hidden;
+  max-width: 100%;
+}
+
+/* Pita empat warna di tepi atas halaman */
+body::before {
+  content: "";
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 6px;
+  z-index: 100000;
+  background: linear-gradient(90deg, #FFEEB3 0 25%, #B4D7CD 25% 50%, #8EA8C3 50% 75%, #F47321 75% 100%);
+  pointer-events: none;
+}
+
+@font-face {
+  font-family: "Pacifico";
+  src: url("fonts/pacifico.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.ac-brand {
+  font-family: "Pacifico", "Brush Script MT", cursive;
+  font-weight: 400;
+  color: var(--ac-ink);
+  line-height: 1.3;
+  white-space: nowrap;
+  text-shadow: 2px 2px 0 var(--ac-orange);
+  letter-spacing: 0.01em;
+}
+@media (max-width: 600px) { .ac-brand { font-size: 1.5rem !important; } }
+
+h1, h2, h3, .ac-title, .ac-day-title {
+  font-family: Rockwell, "Roboto Slab", "Courier New", Georgia, serif;
+  color: var(--ac-ink);
+}
+
+/* Cursor pointer untuk semua tombol, menu, dan elemen interaktif */
+button,
+input[type="button"],
+input[type="submit"],
+input[type="reset"],
+vaadin-button,
+vaadin-button::part(button),
+vaadin-menu-bar-button,
+vaadin-menu-bar-button::part(button),
+vaadin-menu-bar-item,
+vaadin-drawer-toggle,
+vaadin-context-menu-item,
+vaadin-context-menu-item *,
+vaadin-tab,
+vaadin-tab *,
+vaadin-side-nav-item,
+vaadin-side-nav-item::part(link),
+vaadin-checkbox,
+vaadin-checkbox::part(checkbox),
+vaadin-radio-button,
+vaadin-upload,
+vaadin-upload vaadin-button,
+vaadin-upload-file,
+a,
+a *,
+a[router-link],
+vaadin-grid::part(header-cell),
+vaadin-grid-sorter,
+vaadin-grid-sorter *,
+[role="button"],
+[role="menuitem"],
+.clickable,
+.clickable *,
+img[title="Klik untuk memperbesar"] {
+  cursor: pointer;
+}
+
+button:disabled,
+input:disabled,
+vaadin-button[disabled],
+vaadin-button[disabled]::part(button),
+vaadin-menu-bar-button[disabled],
+vaadin-context-menu-item[disabled],
+vaadin-context-menu-item[disabled] *,
+vaadin-checkbox[disabled],
+vaadin-checkbox[disabled]::part(checkbox),
+[aria-disabled="true"] {
+  cursor: default !important;
+}
+
+/* Indikator loading untuk tindakan yang menunggu */
+.v-loading-indicator {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  height: 4px !important;
+  background-color: #F47321 !important;
+  z-index: 999999 !important;
+  pointer-events: none !important;
+  opacity: 1 !important;
+  box-shadow: 0 0 10px rgba(244, 115, 33, 0.75) !important;
+  animation: v-loading-pulse 1.2s infinite ease-in-out !important;
+}
+.v-loading-indicator.second {
+  background-color: #8EA8C3 !important;
+  box-shadow: 0 0 12px rgba(142, 168, 195, 0.9) !important;
+}
+.v-loading-indicator.third {
+  background-color: #B4D7CD !important;
+  box-shadow: 0 0 14px rgba(180, 215, 205, 0.95) !important;
+}
+@keyframes v-loading-pulse {
+  0% { opacity: 0.6; }
+  50% { opacity: 1; }
+  100% { opacity: 0.6; }
+}
+
+/* Setiap modal: header slate, footer krem, tombol di sisi kanan */
+vaadin-dialog-overlay::part(header) {
+  background: var(--ac-slate);
+  color: var(--ac-ink);
+  padding: 1rem 1.5rem;
+  border-bottom: 2px solid var(--ac-ink);
+  font-weight: 700;
+}
+vaadin-dialog-overlay::part(footer) {
+  background: var(--ac-cream);
+  border-top: 2px solid var(--ac-ink);
+  padding: 0.85rem 1.5rem 1.1rem;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+vaadin-text-field,
+vaadin-password-field {
+  margin: 0;
+}
+vaadin-text-field::part(input-field),
+vaadin-password-field::part(input-field) {
+  min-height: 2.35rem;
+}
+vaadin-text-field, vaadin-text-area, vaadin-combo-box, vaadin-date-picker, vaadin-password-field {
+  --lumo-contrast-10pct: rgba(31, 42, 55, 0.12);
+}
+
+/* Grid: header sage, baris krem lembut, hover krem */
+vaadin-grid.app-grid {
+  border: 2px solid var(--ac-ink);
+  border-radius: 10px;
+  background: var(--ac-card);
+  max-width: 100%;
+  min-width: 0;
+  --lumo-primary-text-color: #1F2A37;
+}
+vaadin-grid.app-grid::part(header-cell) {
+  background: var(--ac-sage);
+  color: var(--ac-ink);
+  font-weight: 700;
+  border-bottom: 2px solid var(--ac-ink);
+}
+vaadin-grid.app-grid::part(even-row-cell),
+vaadin-grid.app-grid::part(odd-row-cell) {
+  background: var(--ac-card);
+}
+vaadin-grid.app-grid::part(body-cell) {
+  border-bottom: 1px solid rgba(31, 42, 55, 0.18);
+  color: var(--ac-ink);
+}
+vaadin-grid.app-grid::part(row):hover > ::part(cell),
+vaadin-grid.app-grid::part(body-cell):hover {
+  background: var(--ac-cream);
+}
+
+/* Menu konteks (menu akun) */
+vaadin-context-menu-list-box { padding: 0.25rem !important; }
+vaadin-context-menu-overlay::part(overlay) { min-width: 10rem; padding: 0.2rem; }
+vaadin-context-menu-item {
+  justify-content: flex-start !important;
+  align-items: center;
+  padding: 0.4rem 0.7rem !important;
+  min-height: auto;
+  --lumo-space-m: 0;
+}
+vaadin-context-menu-item::part(checkmark) {
+  display: none !important;
+  width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+vaadin-context-menu-item::part(content) {
+  display: flex;
+  justify-content: flex-start !important;
+  align-items: center;
+  margin: 0 !important;
+  padding: 0 !important;
+  margin-inline-start: 0 !important;
+}
+vaadin-context-menu-item > * {
+  margin: 0 !important;
+  justify-content: flex-start !important;
+  width: auto !important;
+}
+
+/* Layout aplikasi: header dan sidebar rapi, tidak ganda */
+vaadin-app-layout::part(navbar),
+vaadin-app-layout::part(drawer) {
+  background: var(--ac-card);
+}
+vaadin-app-layout::part(drawer) {
+  border-inline-end: 2px solid var(--ac-ink);
+}
+
+/* Tombol: tebal, bergaris tinta, bayangan keras yang "menekan" saat ditekan */
+vaadin-button {
+  border: 2px solid var(--ac-ink);
+  border-radius: 10px;
+  font-weight: 700;
+  color: var(--ac-ink);
+  background: var(--ac-sage);
+  box-shadow: 3px 3px 0 var(--ac-ink);
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+vaadin-button:hover:not([disabled]) {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--ac-ink);
+}
+vaadin-button:active:not([disabled]) {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--ac-ink);
+}
+vaadin-button[theme~="primary"] {
+  background: var(--ac-orange);
+  color: var(--ac-ink);
+}
+vaadin-button[theme~="primary"]:hover:not([disabled]) {
+  background: var(--ac-orange-hover);
+}
+vaadin-button[theme~="primary"][theme~="error"] {
+  background: var(--lumo-error-color);
+  color: #FFFFFF;
+}
+vaadin-button[theme~="tertiary"],
+vaadin-button[theme~="tertiary-inline"] {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+vaadin-button[theme~="tertiary"]:hover:not([disabled]),
+vaadin-button[theme~="tertiary-inline"]:hover:not([disabled]) {
+  transform: none;
+  box-shadow: none;
+  background: var(--ac-sage);
+}
+vaadin-button[theme~="error"][theme~="tertiary"] {
+  color: var(--lumo-error-text-color);
+}
+vaadin-button[disabled] {
+  background: rgba(31, 42, 55, 0.08);
+  box-shadow: none;
+}
+vaadin-button:focus-visible,
+a:focus-visible,
+[role="button"]:focus-visible {
+  outline: 3px solid var(--ac-orange-dark);
+  outline-offset: 2px;
+}
+
+/* Tab pembuat challenge */
+.ac-tabs { --lumo-primary-text-color: #B34A06; --lumo-primary-color: #B34A06; }
+
+/* Halaman: lebar penuh, tidak melebihi layar, tinggi mengikuti isi */
+.ac-page {
+  width: 100%;
+  max-width: 100%;
+  height: auto !important;
+  min-height: 100%;
+  box-sizing: border-box;
+  min-width: 0;
+  overflow-x: clip;
+}
+.ac-page > * { min-width: 0; max-width: 100%; }
+.ac-page-card {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  background: var(--ac-card);
+  border: 2px solid var(--ac-ink);
+  border-radius: var(--ac-radius);
+  padding: clamp(1rem, 2.5vw, 1.5rem);
+  box-shadow: 6px 6px 0 var(--ac-ink);
+}
+.ac-page-card > vaadin-vertical-layout { width: 100%; min-width: 0; }
+/* Anak tidak boleh menyusut sehingga isinya saling menimpa */
+.ac-page-card > vaadin-vertical-layout > * { flex-shrink: 0; min-width: 0; max-width: 100%; }
+
+/* Judul dan tagline */
+.ac-title {
+  margin: 0;
+  font-size: clamp(1.6rem, 4vw, 2.3rem);
+  text-shadow: 2px 2px 0 var(--ac-sage);
+}
+.ac-tagline, .ac-hint {
+  margin: 0;
+  color: var(--ac-ink-soft);
+  line-height: 1.5;
+}
+.ac-hint { font-size: 0.92rem; }
+
+/* Status AI: indikator halus, bukan stiker */
+.ac-ai-status {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 0.45rem;
+  padding: 0.2rem 0.75rem 0.2rem 0.6rem;
+  border: 1px solid rgba(31, 42, 55, 0.35);
+  border-radius: 999px;
+  background: rgba(180, 215, 205, 0.45);
+  color: var(--ac-ink);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.ac-ai-dot {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--ac-slate);
+  border: 1px solid var(--ac-ink);
+  flex-shrink: 0;
+}
+.ac-ai-status-on .ac-ai-dot { background: #2F9E6B; }
+
+/* Generator */
+.ac-generator {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  position: static;
+  flex-shrink: 0;
+  padding: 1rem;
+  background: var(--ac-sage);
+  border: 2px solid var(--ac-ink);
+  border-radius: var(--ac-radius);
+  box-shadow: var(--ac-shadow);
+}
+.ac-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding-top: 0.75rem;
+}
+.ac-fields { display: flex; flex-wrap: wrap; gap: 0.75rem; width: 100%; }
+.ac-fields > * { flex: 1 1 13rem; min-width: 0; }
+.ac-examples { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.ac-example { background: var(--ac-card); color: var(--ac-ink); font-weight: 600; }
+
+/* Baris bidang prompt: tidak ada pemotongan teks, semua instruksi terbaca penuh */
+.ac-roller {
+  width: 100%;
+  box-sizing: border-box;
+  background: var(--ac-card);
+  border: 2px solid var(--ac-ink);
+  border-radius: var(--ac-radius);
+  padding: 0.25rem 1rem;
+}
+.ac-field-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 0;
+  border-bottom: 2px dashed rgba(31, 42, 55, 0.3);
+}
+.ac-field-row:last-child { border-bottom: none; }
+.ac-field-main { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; flex: 1 1 auto; }
+.ac-field-label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ac-ink-soft);
+}
+.ac-field-value,
+.ac-field-headline {
+  display: block;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  max-height: none;
+  height: auto;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  line-height: 1.55;
+}
+.ac-field-value { font-size: 1rem; color: var(--ac-ink); }
+.ac-field-headline {
+  font-family: Rockwell, "Roboto Slab", Georgia, serif;
+  font-size: clamp(1.05rem, 2.4vw, 1.3rem);
+  font-weight: 700;
+  color: var(--ac-ink);
+}
+.ac-lock { min-width: 44px; min-height: 44px; border-radius: 50%; flex-shrink: 0; }
+.ac-lock-on { background: var(--ac-orange); border-color: var(--ac-ink); box-shadow: 2px 2px 0 var(--ac-ink); }
+
+/* Palet warna: kartu besar dengan blok warna, nama, dan kode hex; klik untuk menyalin */
+.ac-swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: 0.9rem;
+  width: 100%;
+}
+.ac-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.45rem;
+  padding: 0.45rem 0.45rem 0.6rem;
+  border: 2px solid var(--ac-ink);
+  border-radius: 14px;
+  background: var(--ac-card);
+  color: var(--ac-ink);
+  box-shadow: 3px 3px 0 var(--ac-ink);
+  cursor: pointer;
+  min-width: 0;
+  transition: transform 0.12s ease;
+}
+.ac-chip:hover { background: var(--ac-cream); transform: translateY(-2px); }
+.ac-chip:focus-visible { outline: 3px solid var(--ac-orange-dark); outline-offset: 2px; }
+.ac-chip-swatch {
+  display: block;
+  width: 100%;
+  height: 4.5rem;
+  border-radius: 9px;
+  border: 2px solid var(--ac-ink);
+}
+.ac-chip-name {
+  font-weight: 800;
+  font-size: 1rem;
+  text-transform: capitalize;
+  padding: 0 0.2rem;
+  overflow-wrap: anywhere;
+}
+.ac-chip-hex {
+  font-family: "Courier New", ui-monospace, monospace;
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.03em;
+  padding: 0 0.2rem;
+}
+
+/* Kartu hari pada halaman detail */
+.ac-day-list { width: 100%; display: flex; flex-direction: column; gap: 1.1rem; }
+.ac-day-card {
+  background: var(--ac-card);
+  border: 2px solid var(--ac-ink);
+  border-radius: var(--ac-radius);
+  padding: 1rem;
+  box-shadow: var(--ac-shadow);
+  box-sizing: border-box;
+  min-width: 0;
+}
+.ac-day-locked { background: var(--ac-cream); }
+.ac-day-body { display: flex; flex-direction: column; gap: 0.75rem; align-items: stretch; }
+.ac-day-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.ac-day-title { margin: 0; font-size: 1.15rem; }
+.ac-status {
+  padding: 0.2rem 0.7rem;
+  border: 2px solid var(--ac-ink);
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+.ac-status-done { background: var(--ac-sage); color: var(--ac-ink); }
+.ac-status-todo { background: var(--ac-cream); color: var(--ac-ink); }
+
+/* Karya pada detail challenge: proporsional dan tidak terpotong */
+.ac-artwork {
+  align-self: flex-start;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.ac-artwork-label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ac-ink-soft);
+}
+.ac-artwork img {
+  display: block;
+  width: min(100%, 22rem);
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  background: var(--ac-cream);
+  border: 2px solid var(--ac-ink);
+  border-radius: 10px;
+}
+
+/* Galeri karya */
+.ac-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 1rem;
+  width: 100%;
+}
+.ac-gallery-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 0;
+  padding: 0.5rem;
+  background: var(--ac-card);
+  border: 2px solid var(--ac-ink);
+  border-radius: 12px;
+  box-shadow: 3px 3px 0 var(--ac-ink);
+}
+.ac-gallery-item img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 8px;
+  background: var(--ac-cream);
+}
+.ac-gallery-caption { font-size: 0.85rem; color: var(--ac-ink-soft); overflow-wrap: anywhere; }
+
+/* Gambar gagal dimuat: tampilkan placeholder rapi */
+img.ac-img-broken {
+  object-fit: contain !important;
+  background: var(--ac-cream);
+  padding: 0.35rem;
+  box-sizing: border-box;
+}
+
+/* Lightbox galeri */
+.ac-lightbox-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: min(92vw, 900px);
+  box-sizing: border-box;
+  background: var(--ac-card);
+  padding: 0.75rem 0.5rem;
+}
+.ac-lightbox-viewport {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-height: 66vh;
+  overflow: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ac-lightbox-image { max-width: 100%; max-height: 64vh; object-fit: contain; border-radius: 8px; }
+.ac-lightbox-nav { flex-shrink: 0; min-width: 48px; min-height: 48px; border-radius: 50%; }
+.ac-lightbox-caption { color: var(--ac-ink); font-size: 0.92rem; text-align: center; padding: 0 1rem 0.5rem; }
+.ac-slide-next { animation: ac-slide-in-right 0.32s ease both; }
+.ac-slide-prev { animation: ac-slide-in-left 0.32s ease both; }
+@keyframes ac-slide-in-right {
+  from { opacity: 0; transform: translateX(48px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes ac-slide-in-left {
+  from { opacity: 0; transform: translateX(-48px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* Header: chip pengguna */
+.ac-user-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.2rem 0.85rem 0.2rem 0.25rem;
+  border: 2px solid var(--ac-ink);
+  border-radius: 999px;
+  background: var(--ac-cream);
+  color: var(--ac-ink);
+  flex-shrink: 0;
+  max-width: 100%;
+}
+.ac-user-text { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+.ac-user-name { font-weight: 700; font-size: 0.9rem; white-space: nowrap; }
+.ac-user-role { font-size: 0.72rem; font-weight: 600; color: var(--ac-ink-soft); white-space: nowrap; }
+@media (max-width: 600px) {
+  .ac-user-text { display: none; }
+  .ac-user-chip { padding: 0.2rem; }
+}
+
+/* Profil: dua kolom (form dan ringkasan akun) */
+.ac-profile-layout { display: flex; flex-wrap: wrap; gap: 1.25rem; width: 100%; align-items: flex-start; }
+.ac-profile-main { flex: 2 1 22rem; min-width: 0; display: flex; flex-direction: column; gap: 0.75rem; }
+.ac-profile-side { flex: 1 1 16rem; min-width: 0; display: flex; flex-direction: column; gap: 0.9rem; }
+.ac-profile-card {
+  background: var(--ac-sage);
+  border: 2px solid var(--ac-ink);
+  border-radius: var(--ac-radius);
+  box-shadow: var(--ac-shadow);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  color: var(--ac-ink);
+}
+.ac-profile-card h2 { margin: 0; font-size: 1.1rem; }
+.ac-stat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+.ac-stat {
+  background: var(--ac-card);
+  border: 2px solid var(--ac-ink);
+  border-radius: 10px;
+  padding: 0.55rem 0.7rem;
+}
+.ac-stat-label { display: block; font-size: 0.75rem; color: var(--ac-ink-soft); }
+.ac-stat-value { display: block; font-size: 1.4rem; font-weight: 800; color: var(--ac-ink); }
+
+/* Tabel pengguna: ringkasan ringkas */
+.ac-muted { color: var(--ac-ink-soft); }
+
+/* Layar kecil: sentuhan nyaman */
+@media (max-width: 768px) {
+  vaadin-button, vaadin-drawer-toggle { min-height: 3rem; min-width: 3rem; }
+  vaadin-text-field::part(input-field),
+  vaadin-password-field::part(input-field),
+  vaadin-combo-box::part(input-field) { min-height: 3rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  vaadin-button, vaadin-button:hover, vaadin-button:active { transition: none; transform: none; }
+  .ac-slide-next, .ac-slide-prev, .v-loading-indicator { animation: none !important; }
+}
+
+/* Profil: tombol tidak melebar penuh */
+.ac-profile-main vaadin-button { align-self: flex-start; }
+.ac-profile-main vaadin-upload { max-width: 100%; }
+
+/* Judul challenge: terbaca penuh, bisa diklik, dan bisa diganti nama */
+.ac-title-row { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem; }
+.ac-title-row .ac-title { flex: 1 1 18rem; min-width: 0; overflow-wrap: anywhere; line-height: 1.25; }
+.ac-rename { flex-shrink: 0; min-height: 44px; font-weight: 700; }
+.ac-title-link {
+  display: inline-block;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: 6px;
+  padding: 0.15rem 0.25rem;
+}
+.ac-title-link:hover { background: var(--ac-cream); text-decoration: underline; }
+.ac-title-link:focus-visible { outline: 3px solid var(--ac-orange-dark); outline-offset: 2px; }
+.ac-title-full {
+  margin: 0 0 1rem;
+  font-family: Rockwell, "Roboto Slab", Georgia, serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+/* Deskripsi di bawah judul, dan judul lama pada dialog ganti nama */
+.ac-title-desc {
+  margin: 0.25rem 0 0.6rem;
+  padding: 0.6rem 0.9rem;
+  border-left: 5px solid var(--ac-orange);
+  background: var(--ac-cream);
+  border-radius: 0 10px 10px 0;
+  color: var(--ac-ink);
+  font-style: italic;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.ac-title-old {
+  margin: 0.2rem 0 1rem;
+  padding: 0.6rem 0.8rem;
+  background: var(--ac-cream);
+  border: 2px dashed var(--ac-ink-soft);
+  border-radius: 10px;
+  font-size: 1.05rem;
+}
+.ac-artwork .ac-artwork-delete { margin-top: 0.4rem; }
+
+/* Pemilih warna untuk prompt manual */
+.ac-manual-colors { display: flex; flex-direction: column; gap: 0.6rem; margin: 0.4rem 0 0.8rem; align-items: flex-start; }
+.ac-color-row { display: flex; flex-wrap: wrap; gap: 0.7rem; }
+.ac-color-cell { display: inline-flex; align-items: center; gap: 0.2rem; padding: 0.3rem; border: 2px solid var(--ac-ink); border-radius: 12px; background: var(--ac-card); box-shadow: 2px 2px 0 var(--ac-ink); }
+.ac-color-input { width: 3.2rem; height: 3.2rem; padding: 0; border: 2px solid var(--ac-ink); border-radius: 8px; background: none; cursor: pointer; }
+
+/* ===== Halaman masuk / daftar ===== */
+.ac-auth {
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 2rem;
+  padding: 2rem clamp(1rem, 5vw, 4rem);
+  box-sizing: border-box;
+  overflow: hidden;
+  background: var(--ac-bg);
+}
+.ac-blob {
+  position: absolute;
+  border-radius: 62% 38% 55% 45% / 48% 58% 42% 52%;
+  opacity: 0.55;
+  filter: blur(2px);
+  transition: transform 0.25s ease-out;
+  animation: ac-float 14s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+.ac-blob-1 { width: 22rem; height: 22rem; left: -6rem; top: -6rem; background: #FFB800; }
+.ac-blob-2 { width: 16rem; height: 16rem; right: 8%; top: 6%; background: #B4D7CD; animation-duration: 11s; }
+.ac-blob-3 { width: 20rem; height: 20rem; left: 30%; bottom: -9rem; background: #8EA8C3; animation-duration: 16s; }
+.ac-blob-4 { width: 12rem; height: 12rem; right: -3rem; bottom: 12%; background: #A63A5F; opacity: 0.4; animation-duration: 13s; }
+.ac-blob-5 { width: 9rem; height: 9rem; left: 8%; bottom: 14%; background: #F47321; opacity: 0.45; animation-duration: 10s; }
+@keyframes ac-float {
+  from { border-radius: 62% 38% 55% 45% / 48% 58% 42% 52%; margin-top: 0; }
+  to { border-radius: 40% 60% 38% 62% / 58% 42% 60% 40%; margin-top: 1.5rem; }
+}
+.ac-auth-hero, .ac-auth-cardwrap { position: relative; z-index: 1; min-width: 0; }
+.ac-auth-cardwrap { display: flex; justify-content: center; }
+.ac-auth-brandrow { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 1rem; }
+.ac-auth-logo { width: 4.5rem; height: 4.5rem; }
+.ac-auth-brand { font-size: clamp(2.2rem, 5vw, 3.4rem); }
+.ac-auth-headline {
+  margin: 0 0 0.4rem;
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  line-height: 1.25;
+}
+.ac-auth-lead { margin: 0 0 1.4rem; max-width: 34rem; color: var(--ac-ink-soft); font-size: 1.05rem; line-height: 1.55; }
+.ac-idea {
+  max-width: 34rem;
+  padding: 1rem 1.2rem;
+  background: var(--ac-card);
+  border: 2px solid var(--ac-ink);
+  border-radius: var(--ac-radius);
+  box-shadow: var(--ac-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  align-items: flex-start;
+}
+.ac-idea-text {
+  font-family: Rockwell, "Roboto Slab", Georgia, serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.45;
+  min-height: 3.4rem;
+}
+.ac-idea-in { animation: ac-idea-in 0.45s ease both; }
+@keyframes ac-idea-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.ac-idea-btn { cursor: pointer; }
+.ac-dots { display: flex; gap: 0.7rem; margin-top: 1.2rem; }
+.ac-dot {
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  border: 3px solid var(--ac-ink);
+  box-shadow: 2px 2px 0 var(--ac-ink);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+.ac-dot:hover { transform: translateY(-4px) scale(1.1); }
+.ac-dot:active { transform: scale(0.92); }
+.ac-splat {
+  position: absolute;
+  z-index: 0;
+  border-radius: 50% 44% 56% 48%;
+  transform: translate(-50%, -50%) scale(0.2);
+  opacity: 0.75;
+  pointer-events: none;
+  animation: ac-splat 1.3s ease-out forwards;
+}
+@keyframes ac-splat {
+  to { transform: translate(-50%, -50%) scale(1.15); opacity: 0; }
+}
+.ac-auth-card { position: relative; z-index: 1; }
+@media (max-width: 900px) {
+  .ac-auth { grid-template-columns: 1fr; padding-top: 1.2rem; gap: 1.2rem; }
+  .ac-idea, .ac-dots, .ac-auth-lead { display: none; }
+  .ac-auth-logo { width: 3.2rem; height: 3.2rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ac-blob { animation: none; transition: none; }
+  .ac-idea-in { animation: none; }
+}
+@media (max-width: 900px) { .ac-auth-hero .ac-hint { display: none; } }
+@media (max-width: 900px) { .ac-auth { align-content: start; } }
+
+/* Cat tumpah di halaman login: SVG sementara yang dibuat skrip AuthShell pada setiap klik */
+.ac-paint {
+  position: absolute;
+  pointer-events: none;
+  z-index: 0;
+  overflow: visible;
+  opacity: 0.95;
+}
+.ac-add-prompt { margin: 0.25rem 0 0.5rem; }
