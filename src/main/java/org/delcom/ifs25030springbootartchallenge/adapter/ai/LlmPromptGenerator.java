@@ -12,15 +12,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Adapter port IPromptGenerator yang memakai LlmClient. Permintaan panjang dipecah per
- * BATCH_SIZE hari agar jawaban tidak terpotong; subject yang sudah dipakai dikirim ulang
- * supaya hari berikutnya tidak mengulang.
+- Adapter port IPromptGenerator yang memakai LlmClient. Permintaan panjang dipecah per
+- BATCH_SIZE hari agar jawaban tidak terpotong; subject yang sudah dipakai dikirim ulang
+- supaya hari berikutnya tidak mengulang.
  */
 public class LlmPromptGenerator implements IPromptGenerator {
 
     static final int BATCH_SIZE = 8;
     private static final double CREATIVE_TEMPERATURE = 0.9;
-    private static final int MAX_TWIST_LENGTH = 150;
+    private static final int MAX_TWIST_LENGTH = 300;
 
     private final LlmClient client;
     private final PromptParser parser = new PromptParser();
