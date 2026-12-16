@@ -5,11 +5,49 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Art Challenge</title>
   <meta name="description" content="Art Challenge: generator prompt dan challenge menggambar harian dengan bantuan AI, lengkap dengan palet warna dan galeri karya." />
+  <meta name="theme-color" content="#FFEEB3" />
   <style>
     html, body, #outlet {
       height: 100%;
       width: 100%;
       margin: 0;
+    }
+
+    /* Cat awal: latar krem + titik langsung tampil tanpa menunggu bundel JS/CSS aplikasi. */
+    html, body {
+      background-color: #FFEEB3;
+      background-image: radial-gradient(rgba(31, 42, 55, 0.07) 1.2px, transparent 1.2px);
+      background-size: 18px 18px;
+    }
+
+    /* Layar pembuka ringan; dilepas otomatis setelah tampilan aplikasi muncul. */
+    #ac-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      background: #FFEEB3;
+      background-image: radial-gradient(rgba(31, 42, 55, 0.07) 1.2px, transparent 1.2px);
+      background-size: 18px 18px;
+      color: #1F2A37;
+      font-family: "Trebuchet MS", "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+    #ac-splash .ac-splash-brand {
+      font-size: clamp(2.2rem, 7vw, 3.4rem);
+      font-weight: 700;
+      font-family: "Brush Script MT", "Segoe Script", cursive;
+      text-shadow: 2px 2px 0 #F47321;
+    }
+    #ac-splash .ac-splash-bar {
+      width: 9rem;
+      height: 6px;
+      border-radius: 3px;
+      background: linear-gradient(90deg, #FFEEB3 0 25%, #B4D7CD 25% 50%, #8EA8C3 50% 75%, #F47321 75% 100%);
+      box-shadow: 0 0 0 2px #1F2A37;
     }
 
     @supports (-webkit-touch-callout: none) {
@@ -23,7 +61,45 @@
   <!-- index.ts is included here automatically (either by the dev server or during the build) -->
 </head>
 <body>
+  <!-- Dekoratif saja; disembunyikan dari pembaca layar agar tidak dihitung sebagai konten di luar landmark. -->
+  <div id="ac-splash" aria-hidden="true">
+    <span class="ac-splash-brand">Art Challenge</span>
+    <span class="ac-splash-bar"></span>
+  </div>
   <!-- This outlet div is where the views are rendered -->
   <div id="outlet"></div>
+  <script>
+    (function () {
+      // 1) Lepas layar pembuka begitu aplikasi benar-benar tampil (atau paling lama 15 detik).
+      var splash = document.getElementById('ac-splash');
+      var outlet = document.getElementById('outlet');
+      function removeSplash() {
+        if (splash && splash.parentNode) { splash.parentNode.removeChild(splash); }
+        splash = null;
+      }
+      var ready = new MutationObserver(function () {
+        if (outlet.querySelector('main, vaadin-app-layout, vaadin-vertical-layout, vaadin-horizontal-layout')) {
+          ready.disconnect();
+          requestAnimationFrame(removeSplash);
+        }
+      });
+      ready.observe(outlet, { childList: true, subtree: true });
+      setTimeout(function () { ready.disconnect(); removeSplash(); }, 15000);
+
+      // 2) Indikator koneksi Vaadin dibuat di luar landmark; beri peran landmark agar lolos aturan "region" Axe.
+      function labelIndicator() {
+        var node = document.querySelector('vaadin-connection-indicator');
+        if (node && !node.hasAttribute('role')) {
+          node.setAttribute('role', 'region');
+          node.setAttribute('aria-label', 'Status koneksi');
+        }
+        return !!node;
+      }
+      if (!labelIndicator()) {
+        var watcher = new MutationObserver(function () { if (labelIndicator()) { watcher.disconnect(); } });
+        watcher.observe(document.documentElement, { childList: true, subtree: true });
+      }
+    })();
+  </script>
 </body>
 </html>

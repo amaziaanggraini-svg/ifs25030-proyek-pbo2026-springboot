@@ -3,7 +3,8 @@ package org.delcom.ifs25030springbootartchallenge.framework.view;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.html.Div;
-import com.vaadin.flow.component.html.H2;
+import com.vaadin.flow.component.html.H1;
+import com.vaadin.flow.component.html.Main;
 import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
@@ -180,8 +181,8 @@ final class AuthShell {
     }
 
     /** Membungkus kartu formulir dengan panel sambutan. */
-    static Div wrap(Component card, String headline, String lead) {
-        Div shell = new Div();
+    static Main wrap(Component card, String headline, String lead) {
+        Main shell = new Main();
         shell.addClassName("ac-auth");
 
         for (int i = 1; i <= 5; i++) {
@@ -200,7 +201,7 @@ final class AuthShell {
         Div brandRow = new Div(logo, brand);
         brandRow.addClassName("ac-auth-brandrow");
 
-        H2 heading = new H2(headline);
+        H1 heading = new H1(headline);
         heading.addClassName("ac-auth-headline");
         Paragraph sub = new Paragraph(lead);
         sub.addClassName("ac-auth-lead");

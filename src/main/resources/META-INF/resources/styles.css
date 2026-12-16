@@ -761,8 +761,8 @@ img.ac-img-broken {
   position: absolute;
   border-radius: 62% 38% 55% 45% / 48% 58% 42% 52%;
   opacity: 0.55;
-  filter: blur(2px);
   transition: transform 0.25s ease-out;
+  will-change: transform, translate;
   animation: ac-float 14s ease-in-out infinite alternate;
   pointer-events: none;
 }
@@ -772,8 +772,8 @@ img.ac-img-broken {
 .ac-blob-4 { width: 12rem; height: 12rem; right: -3rem; bottom: 12%; background: #A63A5F; opacity: 0.4; animation-duration: 13s; }
 .ac-blob-5 { width: 9rem; height: 9rem; left: 8%; bottom: 14%; background: #F47321; opacity: 0.45; animation-duration: 10s; }
 @keyframes ac-float {
-  from { border-radius: 62% 38% 55% 45% / 48% 58% 42% 52%; margin-top: 0; }
-  to { border-radius: 40% 60% 38% 62% / 58% 42% 60% 40%; margin-top: 1.5rem; }
+  from { border-radius: 62% 38% 55% 45% / 48% 58% 42% 52%; translate: 0 0; }
+  to { border-radius: 40% 60% 38% 62% / 58% 42% 60% 40%; translate: 0 1.5rem; }
 }
 .ac-auth-hero, .ac-auth-cardwrap { position: relative; z-index: 1; min-width: 0; }
 .ac-auth-cardwrap { display: flex; justify-content: center; }

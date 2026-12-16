@@ -25,6 +25,11 @@ public class PageMetaInitListener implements VaadinServiceInitListener {
                   meta.content = $0;
                   document.head.appendChild(meta);
                 }
+                const indicator = document.querySelector('vaadin-connection-indicator');
+                if (indicator && !indicator.hasAttribute('role')) {
+                  indicator.setAttribute('role', 'region');
+                  indicator.setAttribute('aria-label', 'Status koneksi');
+                }
                 """, DESCRIPTION));
     }
 }

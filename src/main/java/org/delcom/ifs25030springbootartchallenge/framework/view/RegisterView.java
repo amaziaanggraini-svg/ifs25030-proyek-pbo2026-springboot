@@ -5,7 +5,7 @@ import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.html.Div;
-import com.vaadin.flow.component.html.H1;
+import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
@@ -83,7 +83,7 @@ public class RegisterView extends VerticalLayout implements BeforeEnterObserver 
         username.addKeyUpListener(Key.ENTER, event -> submit.run());
         password.addKeyUpListener(Key.ENTER, event -> submit.run());
 
-        H1 title = new H1("Registrasi");
+        H2 title = new H2("Registrasi");
         title.getStyle().set("margin", "0");
 
         Paragraph subtitle = new Paragraph("Buat akun baru untuk mulai tantangan menggambar harian.");
@@ -127,7 +127,6 @@ public class RegisterView extends VerticalLayout implements BeforeEnterObserver 
                 .set("box-shadow", "6px 6px 0 var(--ac-ink)")
                 .set("box-sizing", "border-box");
 
-        card.getElement().setAttribute("role", "main");
         add(AuthShell.wrap(card, "Mulai petualangan senimu",
                 "Buat akun, dapatkan ide gambar segar, simpan prompt sendiri, dan rayakan setiap karya yang selesai."));
     }
