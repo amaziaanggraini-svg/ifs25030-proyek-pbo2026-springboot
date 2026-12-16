@@ -6,6 +6,31 @@
   <title>Art Challenge</title>
   <meta name="description" content="Art Challenge: generator prompt dan challenge menggambar harian dengan bantuan AI, lengkap dengan palet warna dan galeri karya." />
   <meta name="theme-color" content="#FFEEB3" />
+  <!-- Font merek dimuat lebih awal supaya tidak menunggu styles.css (memutus rantai permintaan kritis). -->
+  <link rel="preload" href="fonts/pacifico.woff2" as="font" type="font/woff2" crossorigin />
+  <script>
+    // Stylesheet Vaadin (lumo.css, styles.css) disisipkan di <head> dan memblokir render pertama.
+    // Dijadikan non-blocking; layar pembuka (#ac-splash) menutupi halaman sampai CSS selesai dimuat.
+    window.acCssPending = 0;
+    window.acCssDone = function () {};
+    new MutationObserver(function (records) {
+      records.forEach(function (record) {
+        record.addedNodes.forEach(function (node) {
+          if (node.nodeName !== 'LINK' || node.rel !== 'stylesheet' || node.media === 'print') { return; }
+          if (!/\/(lumo\/lumo|styles)\.css/.test(node.getAttribute('href') || '')) { return; }
+          window.acCssPending++;
+          node.media = 'print';
+          var finish = function () {
+            node.media = 'all';
+            window.acCssPending--;
+            window.acCssDone();
+          };
+          node.addEventListener('load', finish, { once: true });
+          node.addEventListener('error', finish, { once: true });
+        });
+      });
+    }).observe(document.documentElement, { childList: true, subtree: true });
+  </script>
   <style>
     html, body, #outlet {
       height: 100%;
@@ -77,10 +102,16 @@
         if (splash && splash.parentNode) { splash.parentNode.removeChild(splash); }
         splash = null;
       }
+      var appShown = false;
+      function tryRemove() {
+        if (appShown && !window.acCssPending) { requestAnimationFrame(removeSplash); }
+      }
+      window.acCssDone = tryRemove;
       var ready = new MutationObserver(function () {
         if (outlet.querySelector('main, vaadin-app-layout, vaadin-vertical-layout, vaadin-horizontal-layout')) {
           ready.disconnect();
-          requestAnimationFrame(removeSplash);
+          appShown = true;
+          tryRemove();
         }
       });
       ready.observe(outlet, { childList: true, subtree: true });
