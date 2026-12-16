@@ -16,14 +16,15 @@ import java.io.IOException;
  * Memberi masa simpan cache panjang pada aset statis agar kunjungan ulang tidak mengunduh ulang
  * (audit Lighthouse "Use efficient cache lifetimes").
  * Berkas hasil build Vaadin ({@code /VAADIN/build/}) dan berkas ber-versi ({@code ?v-c=}) namanya berubah
- * setiap rilis, jadi aman disimpan setahun. Font dan ikon juga disimpan setahun (Lighthouse menandai masa simpan di bawah itu); ganti nama berkasnya bila isinya berubah.
+ * setiap rilis, jadi aman disimpan setahun. Font dan ikon tidak ber-hash sehingga cukup 30 hari.
  */
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE)
 public class StaticCacheFilter extends OncePerRequestFilter {
 
     private static final String IMMUTABLE = "public, max-age=31536000, immutable";
-    
+    private static final String MONTH = "public, max-age=2592000";
+
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
@@ -80,7 +81,7 @@ public class StaticCacheFilter extends OncePerRequestFilter {
             return IMMUTABLE;
         }
         if (path.startsWith("/fonts/") || path.startsWith("/icons/")) {
-            return IMMUTABLE;
+            return MONTH;
         }
         return null;
     }
